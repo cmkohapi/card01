@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>普普藝術閃卡學習網</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Bungee&family=Noto+Sans+TC:wght@700;900&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --pop-yellow: #FFDE03;
+            --pop-pink: #FF00FF;
+            --pop-blue: #0336FF;
+            --pop-cyan: #00FFFE;
+            --pop-red: #FF0201;
+        }
+
+        body {
+            background-color: var(--pop-blue);
+            background-image: radial-gradient(rgba(255, 255, 255, 0.2) 2px, transparent 2px);
+            background-size: 20px 20px;
+            font-family: 'Noto Sans TC', sans-serif;
+            overflow-x: hidden;
+            min-height: 100vh;
+        }
+
+        /* 普普藝術卡片風格 */
+        .flashcard-container {
+            perspective: 1000px;
+            width: 90vw;
+            max-width: 600px;
+            height: 400px;
+        }
+
+        .flashcard {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            cursor: pointer;
+            transform-style: preserve-3d;
+            transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+            border: 8px solid #000;
+            box-shadow: 15px 15px 0px #000;
+        }
+
+        .flashcard.flipped {
+            transform: rotateY(180deg);
+        }
+
+        .flashcard-face {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            backface-visibility: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 2rem;
+            text-align: center;
+            font-size: 1.5rem;
+            font-weight: 900;
+            line-height: 1.4;
+        }
+
+        .flashcard-front {
+            background-color: var(--pop-yellow);
+            color: #000;
+        }
+
+        .flashcard-back {
+            background-color: var(--pop-pink);
+            color: #fff;
+            transform: rotateY(180deg);
+            background-image: repeating-linear-gradient(45deg, transparent, transparent 10px, rgba(0,0,0,0.1) 10px, rgba(0,0,0,0.1) 20px);
+        }
+
+        /* 彩虹播放按鈕特效 */
+        .rainbow-btn {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            width: 60px;
+            height: 60px;
+            border: 4px solid #000;
+            border-radius: 50%;
+            background: white;
+            z-index: 100;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+
+        .rainbow-btn:hover {
+            transform: scale(1.1) rotate(10deg);
+        }
+
+        .rainbow-active {
+            animation: rainbow-shadow 1s infinite linear;
+        }
+
+        @keyframes rainbow-shadow {
+            0% { box-shadow: 5px 5px 0px #ff0000; }
+            20% { box-shadow: 5px 5px 0px #ff8800; }
+            40% { box-shadow: 5px 5px 0px #ffff00; }
+            60% { box-shadow: 5px 5px 0px #00ff00; }
+            80% { box-shadow: 5px 5px 0px #0000ff; }
+            100% { box-shadow: 5px 5px 0px #8800ff; }
+        }
+
+        .btn-pop {
+            border: 4px solid #000;
+            box-shadow: 6px 6px 0px #000;
+            transition: all 0.1s;
+            font-family: 'Bungee', cursive;
+        }
+
+        .btn-pop:active {
+            transform: translate(3px, 3px);
+            box-shadow: 2px 2px 0px #000;
+        }
+
+        .comic-bg {
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='4' height='4' viewBox='0 0 4 4'%3E%3Cpath fill='%23000000' fill-opacity='0.1' d='M1 3h1v1H1V3zm2-2h1v1H3V1z'%3E%3C/path%3E%3C/svg%3E");
+        }
+    </style>
+</head>
+<body class="flex flex-col items-center justify-center p-4">
+
+    <!-- 背景音樂 -->
+    <audio id="bgMusic" loop>
+        <source src="https://raw.githubusercontent.com/hongruhuang29-arch/music-mp3/main/River%20of%20Tomorrows%20(Cover).mp3" type="audio/mpeg">
+    </audio>
+
+    <!-- 翻頁音效 -->
+    <audio id="flipSound">
+        <source src="https://raw.githubusercontent.com/cmkohapi/webtools/main/y2233.mp3" type="audio/mpeg">
+    </audio>
+
+    <!-- 彩虹播放按鈕 -->
+    <div id="musicControl" class="rainbow-btn" onclick="toggleMusic()">
+        <svg id="playIcon" xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>
+        <svg id="pauseIcon" class="hidden" xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="4" width="4" height="16"></rect><rect x="14" y="4" width="4" height="16"></rect></svg>
+    </div>
+
+    <!-- 標題 -->
+    <h1 class="text-4xl md:text-6xl font-black mb-12 text-white italic tracking-tighter" style="text-shadow: 6px 6px 0px #000, -2px -2px 0px var(--pop-pink);">
+        FLASH! CARDS!
+    </h1>
+
+    <!-- 閃卡區域 -->
+    <div class="flashcard-container mb-8">
+        <div id="card" class="flashcard" onclick="flipCard()">
+            <div class="flashcard-face flashcard-front comic-bg">
+                <p id="questionText">載入中...</p>
+            </div>
+            <div class="flashcard-face flashcard-back">
+                <p id="answerText">載入中...</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- 控制按鈕 -->
+    <div class="flex gap-4">
+        <button onclick="prevCard()" class="btn-pop bg-white px-8 py-3 text-xl font-bold hover:bg-gray-100">PREV</button>
+        <button onclick="nextCard()" class="btn-pop bg-white px-8 py-3 text-xl font-bold hover:bg-gray-100">NEXT</button>
+    </div>
+
+    <div class="mt-8 text-white font-bold bg-black px-4 py-1">
+        CARD: <span id="currentIdx">1</span> / <span id="totalIdx">0</span>
+    </div>
+
+    <script>
+        const rawData = `美國政府最新發布的飲食指南涵蓋了哪一個時間區間？,2025年到2030年。
+新版美國飲食指南的核心精神，是將焦點從計算單一營養素轉向強調攝取什麼？,天然、完整的「原型食物」。
+支持者認為，舊的低脂飲食建議成效不彰，體現在哪兩項美國的健康數據上？,超過七成成年人過重或肥胖，且將近九成醫療支出用於治療慢性病。
+與過去數十年推崇低脂或脫脂牛奶的觀念相反，新指南推薦飲用什麼樣的牛奶？,沒有加糖的全脂牛奶。
+反對者將新指南在紅肉與飽和脂肪態度上的劇烈轉變，比喻為什麼樣的政策行為？,政策上的「髮夾彎」。
+新指南將奶油和牛油列為可放心使用的烹飪用油，這與過去數十年來的大量長期研究有何衝突？,過去的研究將高飽和脂肪與高紅肉攝取，和心血管疾病風險連結在一起。
+新指南在飽和脂肪的建議上，存在著哪一個讓大眾感到困惑的矛盾之處？,一方面建議飽和脂肪攝取不應超過總熱量的10%，另一方面卻又鼓勵優先選擇全脂乳品。
+針對新指南的制定過程，有專家提出的最嚴重程序問題指控是什麼？,指控該指南是在不顧科學委員會反對的情況下發布的，是「行政干預專業」的產物。
+新指南將每日蛋白質建議攝取量從每公斤體重0.8克，一口氣拉高到_____克。,1.2至1.6
+支持者認為新指南是「基於常識」的調整，這主要是因為它承認了哪一種飲食習慣在現實中更具飽足感且易於維持？,高蛋白質與適度攝取天然油脂。`;
+
+        let cards = [];
+        let currentIndex = 0;
+        const flipSound = document.getElementById('flipSound');
+
+        // 播放翻頁音效的輔助函式
+        function playEffect() {
+            flipSound.currentTime = 0; // 重置音效時間，允許快速連續播放
+            flipSound.play().catch(e => console.log("音效播放受限:", e));
+        }
+
+        function initData() {
+            const lines = rawData.trim().split('\n');
+            cards = lines.map(line => {
+                const parts = line.split(',');
+                return { q: parts[0], a: parts[1] };
+            });
+            document.getElementById('totalIdx').innerText = cards.length;
+            updateCard();
+        }
+
+        function updateCard() {
+            const cardElement = document.getElementById('card');
+            cardElement.classList.remove('flipped');
+            
+            setTimeout(() => {
+                document.getElementById('questionText').innerText = cards[currentIndex].q;
+                document.getElementById('answerText').innerText = cards[currentIndex].a;
+                document.getElementById('currentIdx').innerText = currentIndex + 1;
+            }, cardElement.classList.contains('flipped') ? 300 : 0);
+        }
+
+        function flipCard() {
+            playEffect();
+            document.getElementById('card').classList.toggle('flipped');
+        }
+
+        function nextCard() {
+            playEffect();
+            currentIndex = (currentIndex + 1) % cards.length;
+            updateCard();
+        }
+
+        function prevCard() {
+            playEffect();
+            currentIndex = (currentIndex - 1 + cards.length) % cards.length;
+            updateCard();
+        }
+
+        // 音樂控制
+        const audio = document.getElementById('bgMusic');
+        const playIcon = document.getElementById('playIcon');
+        const pauseIcon = document.getElementById('pauseIcon');
+        const musicBtn = document.getElementById('musicControl');
+
+        function toggleMusic() {
+            if (audio.paused) {
+                audio.play();
+                playIcon.classList.add('hidden');
+                pauseIcon.classList.remove('hidden');
+                musicBtn.classList.add('rainbow-active');
+            } else {
+                audio.pause();
+                playIcon.classList.remove('hidden');
+                pauseIcon.classList.add('hidden');
+                musicBtn.classList.remove('rainbow-active');
+            }
+        }
+
+        // 初始化
+        window.onload = initData;
+
+        // 鍵盤支援
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowRight' || e.key === ' ') nextCard();
+            if (e.key === 'ArrowLeft') prevCard();
+            if (e.key === 'Enter') flipCard();
+        });
+    </script>
+</body>
+</html>
